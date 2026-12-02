@@ -81,7 +81,7 @@ export async function copyText(value) {
   }
 }
 
-export function reminderControls(event, ui, buttonLabel) {
+export function reminderControls(event, ui, { downloadFile = true } = {}) {
   if (!event) return null;
   const { el, button, notify } = ui;
   const google = new URL('https://calendar.google.com/calendar/render');
@@ -90,13 +90,13 @@ export function reminderControls(event, ui, buttonLabel) {
     details: event.text,
   }).toString();
 
-  const alternate = el('a', 'button', 'Google Календарь');
+  const alternate = el('a', 'button', downloadFile ? 'Google Календарь' : 'Добавить в календарь');
   Object.assign(alternate, { href: google.href, target: '_blank', rel: 'noopener noreferrer' });
-  const controls = el('div', 'reminder-actions',
-    button(buttonLabel, () => {
+  const controls = downloadFile ? el('div', 'reminder-actions',
+    button('Напомнить о сюрпризе', () => {
       download(event);
       notify('Файл .ics скачивается. Также можно открыть Google Календарь.');
-    }, 'primary'), alternate);
+    }, 'primary'), alternate) : el('div', 'actions', alternate);
   const container = el('div', 'reminder-controls', controls);
   if (config.reminder.webhookUrl) {
     const send = button('Отправить напоминание', async () => {

@@ -155,7 +155,7 @@ function renderOverview() {
   openingClock.hidden = ready && !future;
   if (nextOpening) openingClock.dateTime = nextOpening.toISOString();
   else openingClock.removeAttribute('datetime');
-  const reminder = ready ? reminderControls(reminderFor(currentKey), ui, 'Напомнить о сюрпризе') : null;
+  const reminder = ready ? reminderControls(reminderFor(currentKey), ui) : null;
   const reminderSlot = $('#timer-reminder');
   reminderSlot.hidden = !reminder;
   reminderSlot.replaceChildren(...(reminder ? [reminder] : []));
@@ -243,8 +243,7 @@ function renderDay(scroll = false) {
     // Напоминание относится только к будущему событию, даже при просмотре прошлых выходных.
     const after = day.date > currentKey ? day.date : currentKey;
     const event = reminderFor(after);
-    const monday = day.kind === 'rest' && event?.start.getDay() === 1;
-    const controls = reminderControls(event, ui, monday ? 'Напомнить в понедельник' : 'Напомнить о сюрпризе');
+    const controls = reminderControls(event, ui, { downloadFile: day.kind !== 'rest' });
     if (controls) content.append(controls);
   }
   if (scroll) {
