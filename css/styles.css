@@ -178,14 +178,35 @@ button.day-card[aria-expanded="true"], button.day-card[aria-current="date"] {
 }
 .day-title { margin-top: auto; font-size: .88rem; font-weight: 620; line-height: 1.2; overflow-wrap: anywhere; }
 .spoiler {
+  position: relative;
   display: block;
   width: 76%;
   height: .86rem;
+  overflow: hidden;
   border-radius: .32rem;
+  background: #ac9d792e;
+}
+.spoiler::before,
+.spoiler::after {
+  content: "";
+  position: absolute;
+  inset: -5px -12px;
+  pointer-events: none;
+}
+.spoiler::before {
   background:
-    radial-gradient(circle, #f8e4ba96 0 1px, transparent 1.6px) 0 0 / 7px 5px,
-    radial-gradient(circle, #ffe2aa5e 0 1px, transparent 1.5px) 2px 2px / 11px 7px,
-    #ac9d792e;
+    radial-gradient(circle, #f8e4ba96 0 .85px, transparent 1.55px) 0 0 / 7px 5px,
+    radial-gradient(circle, #f8e4ba48 0 .55px, transparent 1.15px) 4px 3px / 13px 7px;
+  animation: spoiler-drift 2.8s ease-in-out infinite alternate;
+}
+.spoiler::after {
+  background: radial-gradient(circle, #ffe2aa7d 0 .7px, transparent 1.35px) 2px 2px / 11px 7px;
+  animation: spoiler-drift 3.7s ease-in-out -1.4s infinite alternate-reverse;
+}
+.day-card:nth-child(even) .spoiler::before { animation-delay: -1.1s; }
+@keyframes spoiler-drift {
+  from { transform: translate(-5px, -2px); opacity: .63; }
+  to { transform: translate(5px, 2px); opacity: 1; }
 }
 .day-state { color: var(--muted); font-size: .81rem; }
 .day-detail, .ocean { margin-block: 1.15rem; padding: clamp(1rem, 4vw, 2.25rem); }
