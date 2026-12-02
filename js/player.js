@@ -1,4 +1,4 @@
-import { config } from './config.js';
+import { config } from './config.js?v=1d31d9d';
 
 function audioControl(source, loop, ui, signal, onState = () => {}) {
   const { el, button } = ui;

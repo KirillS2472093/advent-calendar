@@ -1,4 +1,4 @@
-import { config, days } from './config.js';
+import { config, days } from './config.js?v=1d31d9d';
 import { localDate, longDate } from './date.js';
 
 const encoder = new TextEncoder();

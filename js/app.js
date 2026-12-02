@@ -1,12 +1,12 @@
-import { config, days } from './config.js';
+import { config, days } from './config.js?v=1d31d9d';
 import { countdown, dateKey, localDate, longDate, now, syncTime } from './date.js';
 import { isAdmin, mountAccount, storage } from './auth.js';
-import { reminderControls, reminderFor } from './reminder.js';
+import { reminderControls, reminderFor } from './reminder.js?v=1d31d9d';
 import { mountFun, mountSnow } from './fun.js';
 import { mountMap } from './map.js';
 import { mountScratch } from './scratch.js';
-import { mountSnowglobe } from './snowglobe.js';
-import { mountPlayer, mountRest } from './player.js';
+import { mountSnowglobe } from './snowglobe.js?v=1d31d9d';
+import { mountPlayer, mountRest } from './player.js?v=1d31d9d';
 import { mountChat } from './chat.js';
 import { mountGenerator } from './date-generator.js';
 

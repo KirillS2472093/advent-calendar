@@ -1,4 +1,4 @@
-import { config } from './config.js';
+import { config } from './config.js?v=1d31d9d';
 import { storage } from './auth.js';
 
 export function mountSnowglobe(host, ui, signal) {
