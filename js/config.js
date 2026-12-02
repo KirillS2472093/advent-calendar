@@ -115,7 +115,7 @@ export const days = [
   { date: '2026-12-23', number: 4, title: 'Снежный шар', icon: '❄', kind: 'snowglobe', fragments: 1 },
   { date: '2026-12-24', number: 5, title: 'Новогодний плеер', icon: '♫', kind: 'player', fragments: 1 },
   { date: '2026-12-25', number: 6, title: 'Чат в Telegram', icon: '✉', kind: 'chat', fragments: 1 },
-  { date: '2026-12-26', title: 'Пауза с какао', icon: '☕︎', kind: 'rest' },
+  { date: '2026-12-26', title: 'Суббота для себя', icon: '⌂', kind: 'rest' },
   { date: '2026-12-27', title: 'Ещё немного тишины', icon: '☾', kind: 'rest' },
   { date: '2026-12-28', number: 7, title: 'Места, куда заглянем', icon: '⚑', kind: 'plans', fragments: 1 },
   { date: '2026-12-29', number: 8, title: 'Генератор свидания', icon: '♡', kind: 'generator', fragments: 1 },
