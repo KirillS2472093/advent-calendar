@@ -49,13 +49,6 @@ export function localDate(key, hour = 0, minute = 0) {
   return dateKey(date) === key ? date : null;
 }
 
-export function nextMidnight(date) {
-  const midnight = new Date(date);
-  midnight.setDate(midnight.getDate() + 1);
-  midnight.setHours(0, 0, 0, 0);
-  return midnight;
-}
-
 export function countdown(ms, showDays = false) {
   let seconds = Math.max(0, Math.ceil(ms / 1000));
   const days = showDays ? Math.floor(seconds / 86400) : 0;

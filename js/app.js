@@ -1,5 +1,5 @@
 import { config, days } from './config.js';
-import { countdown, dateKey, localDate, longDate, nextMidnight, now, syncTime } from './date.js';
+import { countdown, dateKey, localDate, longDate, now, syncTime } from './date.js';
 import { isAdmin, mountAccount, storage } from './auth.js';
 import { reminderControls, reminderFor } from './reminder.js';
 import { mountFun, mountSnow } from './fun.js';
@@ -14,6 +14,7 @@ const $ = selector => document.querySelector(selector);
 const dayGrid = $('#day-grid');
 const detail = $('#day-detail');
 const board = $('#ocean-board');
+const openingClock = $('#next-cell-clock');
 const newYear = localDate('2027-01-01');
 const weekday = new Intl.DateTimeFormat('ru-RU', { weekday: 'short' });
 let toastTimer = 0;
@@ -22,6 +23,7 @@ let simulated = null;
 let selected = null;
 let displayedKey = '';
 let currentKey = dateKey(now());
+let nextOpening = null;
 let cleanup = null;
 let detailClock = null;
 let detailsDirty = false;
@@ -70,7 +72,7 @@ function notify(message) {
 
 const ui = { el, button, notify, photo };
 const fun = mountFun(ui);
-const resetSnow = mountSnow();
+mountSnow();
 
 for (const dialog of document.querySelectorAll('dialog')) {
   let backdropPress = false;
@@ -119,28 +121,44 @@ function renderMosaic() {
 
 function renderOverview() {
   const today = days.find(day => day.date === currentKey);
+  const future = days.find(day => day.date > currentKey);
+  nextOpening = future ? localDate(future.date) : null;
   const active = document.activeElement?.dataset.day;
   dayGrid.replaceChildren(...days.map(day => {
     const unlocked = available(day);
     const date = localDate(day.date);
     const state = day.date === currentKey && ready ? 'Сегодня' : (unlocked ? 'Открыто' : 'Закрыто');
-    const card = button('', () => openDay(day, true), `day-card ${unlocked ? 'unlocked' : 'locked'} ${day.kind === 'rest' ? 'weekend' : ''}`);
+    const card = button('', () => openDay(day, true), `day-card ${unlocked ? 'unlocked' : 'locked'}`);
+    if (day.kind === 'rest') card.classList.add('weekend');
+    if (ready && !unlocked && day === future) card.classList.add('next-cell');
     card.dataset.day = day.date;
-    card.setAttribute('aria-label', `${longDate.format(date)}. ${day.title}. ${state}`);
+    card.setAttribute('aria-label', `${longDate.format(date)}. ${unlocked ? day.title + '. ' : ''}${state}`);
     if (day.date === selected?.date) card.setAttribute('aria-expanded', 'true');
     if (state === 'Сегодня') card.setAttribute('aria-current', 'date');
+    const title = el('span', unlocked ? 'day-title' : 'day-title spoiler', unlocked ? day.title : '');
+    if (!unlocked) title.setAttribute('aria-hidden', 'true');
+    const icon = el('span', 'day-icon', day.icon);
+    icon.setAttribute('aria-hidden', 'true');
     card.append(el('span', 'day-top', el('span', 'day-number', day.date.slice(8)),
-      el('span', 'day-icon', day.icon)), el('span', 'day-title', day.title),
+      icon), title,
     el('span', 'day-state', `${weekday.format(date)} · ${state}`));
     return card;
   }));
   if (active) dayGrid.querySelector(`[data-day="${active}"]`)?.focus({ preventScroll: true });
-  const future = days.find(day => day.date > currentKey);
   $('#calendar-status').textContent = !ready ? 'Уточняем расписание…' : today
     ? `Сегодня · ${today.title}`
-    : future ? `Первое окошко · ${longDate.format(localDate(future.date))}` : 'Все окошки открыты';
-  const reminder = ready ? reminderControls(reminderFor(currentKey), ui) : null;
-  $('#timer-reminder').replaceChildren(...(reminder ? [reminder] : []));
+    : future ? `Первая ячейка · ${longDate.format(nextOpening)}` : 'Все ячейки открыты';
+  $('#timer-title').textContent = ready && !future ? 'Все ячейки открыты' : 'До открытия следующей ячейки';
+  const openingDate = $('#next-cell-date');
+  openingDate.hidden = ready && !future;
+  openingDate.textContent = ready && nextOpening ? `${simulated ? 'Симуляция · ' : ''}${longDate.format(nextOpening)}` : 'Уточняем расписание…';
+  openingClock.hidden = ready && !future;
+  if (nextOpening) openingClock.dateTime = nextOpening.toISOString();
+  else openingClock.removeAttribute('datetime');
+  const reminder = ready ? reminderControls(reminderFor(currentKey), ui, 'Напомнить о сюрпризе') : null;
+  const reminderSlot = $('#timer-reminder');
+  reminderSlot.hidden = !reminder;
+  reminderSlot.replaceChildren(...(reminder ? [reminder] : []));
   renderMosaic();
 }
 
@@ -210,7 +228,7 @@ function renderDay(scroll = false) {
   const heading = el('h2', '', day.title);
   heading.id = 'day-heading';
   heading.tabIndex = -1;
-  const close = button('Закрыть окошко', () => {
+  const close = button('Закрыть ячейку', () => {
     selected = null;
     renderDay();
     updateSelectedCard();
@@ -226,7 +244,7 @@ function renderDay(scroll = false) {
     const after = day.date > currentKey ? day.date : currentKey;
     const event = reminderFor(after);
     const monday = day.kind === 'rest' && event?.start.getDay() === 1;
-    const controls = reminderControls(event, ui, monday ? 'Напомнить в понедельник' : 'Поставить напоминалку');
+    const controls = reminderControls(event, ui, monday ? 'Напомнить в понедельник' : 'Напомнить о сюрпризе');
     if (controls) content.append(controls);
   }
   if (scroll) {
@@ -276,9 +294,10 @@ function tick(force = false) {
     if (selected || !detail.hidden) renderDay();
     if (ready && previousKey && changed && !simulated) refreshTime();
   }
-  $('#clock-date').textContent = `${simulated ? 'Симуляция · ' : ''}${longDate.format(current)}`;
-  const midnight = countdown(nextMidnight(current) - current);
-  if ($('#midnight-clock').textContent !== midnight) $('#midnight-clock').textContent = midnight;
+  if (ready && nextOpening) {
+    const remaining = countdown(nextOpening - current, true);
+    if (openingClock.textContent !== remaining) openingClock.textContent = remaining;
+  }
   if (detailClock) {
     const remaining = current >= newYear ? 'С Новым годом!' : countdown(newYear - current, true);
     if (detailClock.textContent !== remaining) detailClock.textContent = remaining;
@@ -305,11 +324,10 @@ const openAccount = mountAccount($('#account-dialog'), ui, {
   },
   preview(date) { openDay(days.find(day => day.date === date), true); },
   reset() {
-    for (const key of ['scratch-strokes', 'scratch-complete', 'globe-wish', 'date-result', 'fun-count', 'snow-mode']) {
+    for (const key of ['scratch-strokes', 'scratch-complete', 'globe-wish', 'date-result']) {
       storage.remove(key);
     }
     fun.reset();
-    resetSnow();
     renderDay();
     tick();
     notify('Состояния интерактивов сброшены.');

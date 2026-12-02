@@ -32,16 +32,19 @@ export function mountSnowglobe(host, ui, signal) {
     lastFrame = stamp;
     ctx.clearRect(0, 0, size, size);
     for (const snow of particles) {
-      snow.life -= dt;
-      snow.x += snow.vx * dt;
-      snow.y += snow.vy * dt;
-      snow.vy += 80 * dt;
-      ctx.fillStyle = `rgba(255,255,255,${Math.max(0, Math.min(1, snow.life))})`;
+      snow.age += dt;
+      if (snow.age < 0 || snow.age >= snow.life) continue;
+      snow.x += Math.sin(snow.age * 1.65 + snow.phase) * snow.drift * dt;
+      snow.y += snow.speed * dt;
+      const fade = Math.min(1, snow.age / .8, (snow.life - snow.age) / 1.75);
+      ctx.globalAlpha = snow.opacity * fade;
+      ctx.fillStyle = '#fff8e9';
       ctx.beginPath();
       ctx.arc(snow.x, snow.y, snow.r, 0, Math.PI * 2);
       ctx.fill();
     }
-    particles = particles.filter(snow => snow.life > 0 && snow.y < size + 8);
+    ctx.globalAlpha = 1;
+    particles = particles.filter(snow => snow.age < snow.life && snow.y < size + 8);
     frame = particles.length ? requestAnimationFrame(animate) : 0;
     if (!frame) ctx.clearRect(0, 0, size, size);
   }
@@ -54,12 +57,17 @@ export function mountSnowglobe(host, ui, signal) {
     storage.set('globe-wish', '1');
     if (!ctx || reduced.matches) return;
     resize();
-    particles = Array.from({ length: 85 }, () => ({
-      x: (.2 + Math.random() * .6) * size,
-      y: (.38 + Math.random() * .55) * size,
-      vx: (Math.random() - .5) * 145, vy: -32 - Math.random() * 180,
-      r: 1 + Math.random() * 2.5, life: 1.7 + Math.random() * 1.4,
-    }));
+    particles = Array.from({ length: 72 }, () => {
+      const depth = Math.random();
+      const x = .08 + Math.random() * .84;
+      const rim = .5 - Math.sqrt(.25 - (x - .5) ** 2);
+      return {
+        x: x * size, y: (rim + Math.random() * .5) * size,
+        speed: size * (.024 + depth * .058), drift: size * (.009 + depth * .032),
+        phase: Math.random() * Math.PI * 2, r: .75 + depth * 2.1, opacity: .43 + depth * .48,
+        age: -Math.random() * 1.8, life: 6 + Math.random() * 4,
+      };
+    });
     cancelAnimationFrame(frame);
     lastFrame = stamp;
     frame = requestAnimationFrame(animate);

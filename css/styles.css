@@ -18,7 +18,11 @@ body {
   min-height: 100dvh;
   color: var(--ink);
   background: radial-gradient(ellipse at 75% 0, #23382f, transparent 56rem), var(--base);
+  -webkit-user-select: none;
+  user-select: none;
 }
+input, textarea { -webkit-user-select: text; user-select: text; }
+button, a { -webkit-tap-highlight-color: transparent; }
 button, input, select, textarea { font: inherit; }
 button, .button, select, summary { cursor: pointer; }
 :focus-visible { outline: 2px solid #ffdc94; outline-offset: 4px; }
@@ -50,10 +54,8 @@ button:disabled { opacity: .58; cursor: default; }
 .frame { width: min(1120px, calc(100% - 3rem)); margin-inline: auto; position: relative; }
 .site-header { min-height: 76px; display: flex; justify-content: space-between; align-items: center; gap: .7rem; }
 .brand { display: inline-flex; gap: .65rem; align-items: center; color: var(--ink); text-decoration: none; font-family: var(--serif); font-size: 1.18rem; }
-.brand span, footer > span:first-of-type { color: var(--gold); font-size: 1.5rem; }
-.header-actions, .actions { display: flex; gap: .55rem; flex-wrap: wrap; align-items: center; }
-.header-actions { justify-content: flex-end; }
-.snow-control { display: flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .9rem; }
+.brand span { color: var(--gold); font-size: 1.5rem; }
+.actions { display: flex; gap: .55rem; flex-wrap: wrap; align-items: center; }
 select, input, textarea {
   max-width: 100%;
   min-height: 44px;
@@ -68,13 +70,14 @@ select, input, textarea {
   position: relative;
   display: grid;
   align-items: center;
-  min-height: clamp(24rem, 42vw, 32rem);
+  justify-items: center;
+  min-height: clamp(24rem, 44vw, 33rem);
   isolation: isolate;
   overflow: hidden;
   border: 1px solid #596356;
   border-radius: 1.35rem;
   background-color: #14251e;
-  background-image: linear-gradient(90deg, #102019 2%, #102019e6 33%, #10201930 65%, #10201910),
+  background-image: radial-gradient(ellipse at center, #101c19e5 8%, #101c19ae 46%, #101c1930 86%),
     url("../assets/img/winter-wreath.webp"), radial-gradient(ellipse at 70% 50%, #3b5640, transparent 55%);
   background-size: cover;
   background-position: center, center 45%, center;
@@ -88,7 +91,7 @@ select, input, textarea {
   content: "";
   pointer-events: none;
 }
-.hero-copy { padding: clamp(1.7rem, 6vw, 4.7rem); max-width: 36.5rem; }
+.hero-copy { position: relative; padding: 2rem 1.3rem; max-width: 49rem; text-align: center; }
 .eyebrow {
   color: var(--gold);
   font-size: .84rem;
@@ -99,11 +102,11 @@ select, input, textarea {
 h1, h2, h3, p { margin: 0; }
 .hero h1 {
   margin: .52rem 0 1.12rem;
-  font: normal clamp(3.55rem, 7.6vw, 6.7rem)/.87 var(--serif);
-  letter-spacing: -.07em;
+  font: normal clamp(2.4rem, 6.9vw, 5.85rem)/.98 var(--serif);
+  letter-spacing: -.058em;
 }
-.hero h1 em { color: var(--gold); font-weight: normal; }
-.hero-copy > p:not(.eyebrow) { color: #d3ddd2; max-width: 28rem; }
+.hero h1 em { display: block; color: var(--gold); font-weight: normal; }
+.hero-copy > p:not(.eyebrow) { color: #e0e6dc; max-width: 29rem; margin-inline: auto; }
 .hero-copy > .button { margin-top: 1.45rem; padding-inline: 1.25rem; }
 h2 { font: normal clamp(1.55rem, 3.2vw, 2.25rem)/1.15 var(--serif); }
 h3 { font: normal 1.38rem/1.23 var(--serif); }
@@ -111,14 +114,15 @@ h3 { font: normal 1.38rem/1.23 var(--serif); }
 .timer {
   margin-top: 1.1rem;
   display: grid;
-  grid-template-columns: minmax(11rem, 1fr) auto minmax(15rem, 1.3fr);
-  align-items: center;
-  gap: 1rem 1.7rem;
-  padding: 1.2rem clamp(1rem, 3vw, 1.8rem);
+  justify-items: center;
+  text-align: center;
+  gap: .75rem;
+  padding: 1.45rem clamp(.8rem, 3vw, 1.8rem);
+  background: radial-gradient(ellipse at 50% 0, #2c4030, transparent 85%), var(--panel);
 }
 .timer h2 { font-size: 1.46rem; }
-#clock-date, .meta, .section-head > p, #fun-count { color: var(--muted); font-size: .9rem; }
-#clock-date { margin-top: .25rem; }
+#next-cell-date, .meta, .section-head > p { color: var(--muted); font-size: .9rem; }
+#next-cell-date { margin-top: .3rem; }
 .digits {
   display: block;
   color: var(--gold);
@@ -128,8 +132,10 @@ h3 { font: normal 1.38rem/1.23 var(--serif); }
   font-weight: 550;
   font-variant-numeric: tabular-nums;
 }
-#timer-reminder .actions { justify-content: flex-end; }
-#timer-reminder button, #timer-reminder a { font-size: .86rem; }
+#timer-reminder { width: min(100%, 28rem); }
+#next-cell-clock { font-size: clamp(1.85rem, 7vw, 3rem); }
+.reminder-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.reminder-actions > :is(button, a) { min-width: 0; padding-inline: .5rem; font-size: .85rem; line-height: 1.25; }
 .calendar-section { margin: 2.45rem 0 1.15rem; scroll-margin-top: 1rem; }
 .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .65rem 1.1rem; }
 .day-grid { margin-top: 1rem; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .65rem; }
@@ -151,14 +157,36 @@ button.day-card {
 button.day-card:hover, button.day-card:focus-visible { border-color: var(--gold); background: #293d33; }
 button.day-card.weekend { background: linear-gradient(150deg, #292e37, #202731); }
 button.day-card.unlocked { border-color: #996f48; }
+button.day-card.next-cell { border-color: #b58b5c; box-shadow: inset 0 0 20px #dca6700d; }
 button.day-card[aria-expanded="true"], button.day-card[aria-current="date"] {
   border-color: var(--gold);
   background: linear-gradient(135deg, #55382f, #302a26);
 }
 .day-top { display: flex; align-items: center; justify-content: space-between; gap: .2rem; }
 .day-number { color: var(--gold); font: 2rem/.95 var(--serif); }
-.day-icon { color: #e0c596; font-size: 1.05rem; }
+.day-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.4rem;
+  height: 2.4rem;
+  border: 1px solid #e0c59652;
+  border-radius: 50%;
+  background: #e0c59612;
+  color: #f0d7a8;
+  font-size: 1.47rem;
+  line-height: 1;
+}
 .day-title { margin-top: auto; font-size: .88rem; font-weight: 620; line-height: 1.2; overflow-wrap: anywhere; }
+.spoiler {
+  display: block;
+  width: 76%;
+  height: .86rem;
+  border-radius: .32rem;
+  background:
+    radial-gradient(circle, #f8e4ba96 0 1px, transparent 1.6px) 0 0 / 7px 5px,
+    radial-gradient(circle, #ffe2aa5e 0 1px, transparent 1.5px) 2px 2px / 11px 7px,
+    #ac9d792e;
+}
 .day-state { color: var(--muted); font-size: .81rem; }
 .day-detail, .ocean { margin-block: 1.15rem; padding: clamp(1rem, 4vw, 2.25rem); }
 .day-detail { animation: open .38s ease both; scroll-margin-top: 1rem; }
@@ -167,6 +195,7 @@ button.day-card[aria-expanded="true"], button.day-card[aria-current="date"] {
 .day-content > :is(.photo, .map-card, .map-scene, .scratch-frame, .chat-shell, .slots, .player) { width: 100%; }
 .intro { font-size: 1.07rem; max-width: 62ch; }
 .stack, .reminder-controls { display: grid; gap: .6rem; }
+.day-content > .reminder-controls { width: min(100%, 28rem); justify-self: center; }
 .new-year-timer { display: grid; gap: .45rem; padding: .9rem 1.15rem; background: #263832; border: 1px solid #667062; border-radius: .75rem; }
 .coupon {
   display: grid;
@@ -181,7 +210,7 @@ button.day-card[aria-expanded="true"], button.day-card[aria-current="date"] {
 .is-rest { justify-items: center; text-align: center; padding: 1.3rem 0 .45rem; }
 .is-rest .actions { justify-content: center; }
 .rest-message { font: clamp(1.6rem, 5vw, 2.55rem)/1.1 var(--serif); }
-.ocean { margin-bottom: 1.4rem; }
+.ocean { margin-bottom: 2rem; }
 .mosaic {
   background: #10211c;
   display: grid;
@@ -333,7 +362,6 @@ button.day-card[aria-expanded="true"], button.day-card[aria-current="date"] {
 .spinning .slot strong { opacity: .73; }
 .manual-copy { width: 100%; min-height: 6rem; }
 .clipboard-input { position: fixed; top: 0; left: 0; opacity: 0; pointer-events: none; }
-footer { display: flex; align-items: center; justify-content: center; gap: .8rem; padding: .5rem 0 2rem; }
 dialog {
   width: min(33rem, calc(100% - 1.5rem));
   max-height: calc(100vh - 2rem);
@@ -370,35 +398,27 @@ dialog::backdrop { background: #060c0ae0; }
 @keyframes rotate-disc { to { rotate: 360deg; } }
 @media (max-width: 940px) {
   .day-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .timer { grid-template-columns: 1fr auto; }
-  #timer-reminder { grid-column: 1 / -1; }
-  #timer-reminder .actions { justify-content: flex-start; }
 }
 @media (max-width: 600px) {
   .frame { width: calc(100% - 1.5rem); }
   .site-header { min-height: 67px; }
   .brand { font-size: 1rem; gap: .3rem; line-height: 1.15; }
-  .header-actions button, .snow-control select { font-size: .83rem; }
-  .snow-control > span { display: none; }
+  #account-button { font-size: .83rem; }
   .hero {
-    min-height: 28rem;
-    align-items: end;
-    background-image: linear-gradient(0deg, #102019 2%, #102019e8 40%, #10201925 100%),
+    min-height: 26rem;
+    background-image: radial-gradient(ellipse at center, #102019ed 14%, #102019a8 65%, #10201955 100%),
       url("../assets/img/winter-wreath.webp"), radial-gradient(ellipse at 70% 42%, #3b5640, transparent 67%);
     background-position: center, 70% top, center;
   }
-  .hero h1 { font-size: clamp(3.3rem, 13vw, 4.6rem); }
+  .hero h1 { font-size: clamp(2.35rem, 9.5vw, 4rem); }
   .day-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .map-card, .slots { grid-template-columns: 1fr; }
   .slot { min-height: auto; }
   .player { grid-template-columns: 1fr; }
   .vinyl { width: min(65%, 220px); justify-self: center; }
-  .timer { column-gap: .5rem; }
 }
 @media (max-width: 360px) {
-  .header-actions { gap: .3rem; }
-  .header-actions .quiet { padding-inline: .5rem; }
-  .brand { max-width: 7rem; }
+  #account-button { padding-inline: .6rem; }
   .hero-copy { padding-inline: 1.3rem; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -81,7 +81,7 @@ export async function copyText(value) {
   }
 }
 
-export function reminderControls(event, ui, buttonLabel = 'Поставить напоминалку') {
+export function reminderControls(event, ui, buttonLabel) {
   if (!event) return null;
   const { el, button, notify } = ui;
   const google = new URL('https://calendar.google.com/calendar/render');
@@ -92,25 +92,12 @@ export function reminderControls(event, ui, buttonLabel = 'Поставить н
 
   const alternate = el('a', 'button', 'Google Календарь');
   Object.assign(alternate, { href: google.href, target: '_blank', rel: 'noopener noreferrer' });
-  const manual = el('textarea', 'manual-copy');
-  manual.readOnly = true;
-  manual.value = event.text;
-  manual.hidden = true;
-  manual.setAttribute('aria-label', 'Текст напоминания для ручного копирования');
-  const controls = el('div', 'actions',
+  const controls = el('div', 'reminder-actions',
     button(buttonLabel, () => {
       download(event);
       notify('Файл .ics скачивается. Также можно открыть Google Календарь.');
-    }, 'primary'),
-    button('Скопировать напоминание', async () => {
-      if (await copyText(event.text)) {
-        notify('Напоминание скопировано.');
-      } else {
-        manual.hidden = false;
-        manual.focus();
-        manual.select();
-      }
-    }), alternate);
+    }, 'primary'), alternate);
+  const container = el('div', 'reminder-controls', controls);
   if (config.reminder.webhookUrl) {
     const send = button('Отправить напоминание', async () => {
       send.disabled = true;
@@ -124,12 +111,12 @@ export function reminderControls(event, ui, buttonLabel = 'Поставить н
         if (!response.ok) throw new Error('Ошибка сервиса');
         notify('Напоминание отправлено.');
       } catch {
-        notify('Не удалось отправить. Скачай .ics или скопируй текст.');
+        notify('Не удалось отправить. Можно скачать .ics или открыть Google Календарь.');
       } finally {
         send.disabled = false;
       }
     });
-    controls.append(send);
+    container.append(send);
   }
-  return el('div', 'reminder-controls', controls, manual);
+  return container;
 }

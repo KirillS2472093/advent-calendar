@@ -5,46 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101c19">
   <meta name="description" content="Десять новогодних сюрпризов с 18 по 31 декабря 2026 года.">
-  <title>Декабрь для двоих · Новогодний адвент-календарь</title>
+  <title>Мини адвент-календарь для тебя</title>
   <link rel="stylesheet" href="./css/styles.css">
   <script type="module" src="./js/app.js"></script>
 </head>
 <body>
   <canvas id="background-snow" aria-hidden="true"></canvas>
   <header class="site-header frame">
-    <a class="brand" href="./"><span aria-hidden="true">❋</span> Декабрь для двоих</a>
-    <div class="header-actions">
-      <label class="snow-control">
-        <span>Снег</span>
-        <select id="snow-mode" aria-label="Интенсивность снега">
-          <option value="full">Обычный</option>
-          <option value="light">Лёгкий</option>
-          <option value="off">Пауза</option>
-        </select>
-      </label>
-      <button id="account-button" type="button" class="quiet">Аккаунт</button>
-    </div>
+    <a class="brand" href="./"><span aria-hidden="true">❋</span> Мини адвент-календарь</a>
+    <button id="account-button" type="button" class="quiet">Аккаунт</button>
   </header>
   <main class="frame">
     <section class="hero" aria-labelledby="main-title">
       <div class="hero-copy">
         <p class="eyebrow">18–31 декабря 2026</p>
-        <h1 id="main-title">Декабрь<br><em>для двоих</em></h1>
-        <p>Десять маленьких сюрпризов, общие воспоминания и немного новогоднего волшебства.</p>
-        <a class="button primary" href="#calendar">К календарю</a>
+        <h1 id="main-title">Мини адвент-календарь <em>для тебя</em></h1>
+        <p>Десять сюрпризов, тёплые воспоминания и несколько вечеров, когда можно просто выдохнуть.</p>
+        <a class="button primary" href="#calendar">К ячейкам</a>
       </div>
     </section>
     <section class="timer panel" aria-labelledby="timer-title">
       <div>
-        <h2 id="timer-title">До нового дня</h2>
-        <p id="clock-date">Уточняем дату…</p>
+        <h2 id="timer-title">До открытия следующей ячейки</h2>
+        <p id="next-cell-date">Уточняем расписание…</p>
       </div>
-      <time id="midnight-clock" class="digits" aria-label="Время до полуночи">--:--:--</time>
-      <div id="timer-reminder"></div>
+      <time id="next-cell-clock" class="digits" aria-label="Время до открытия следующей ячейки">--:--:--</time>
+      <div id="timer-reminder" hidden></div>
     </section>
     <section id="calendar" class="calendar-section" aria-labelledby="calendar-title">
       <div class="section-head">
-        <h2 id="calendar-title">Окошки декабря</h2>
+        <h2 id="calendar-title">Ячейки декабря</h2>
         <p id="calendar-status" role="status">Уточняем расписание…</p>
       </div>
       <div id="day-grid" class="day-grid"></div>
@@ -59,13 +49,7 @@
       <div id="ocean-board" class="mosaic" role="img" aria-label="Фрагменты общего фото"></div>
     </section>
   </main>
-  <footer class="frame">
-    <button id="fun-button" type="button" class="quiet">Не нажимать</button>
-    <span>❋</span>
-    <span id="fun-count" aria-live="polite"></span>
-  </footer>
   <dialog id="account-dialog" aria-labelledby="account-title"></dialog>
-  <dialog id="fun-dialog" aria-labelledby="fun-title"></dialog>
   <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>
