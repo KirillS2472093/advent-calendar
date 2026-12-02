@@ -13,7 +13,7 @@ import { mountGenerator } from './date-generator.js';
 const $ = selector => document.querySelector(selector);
 const dayGrid = $('#day-grid');
 const detail = $('#day-detail');
-const board = $('#ocean-board');
+const toast = $('#toast');
 const openingClock = $('#next-cell-clock');
 const newYear = localDate('2027-01-01');
 const weekday = new Intl.DateTimeFormat('ru-RU', { weekday: 'short' });
@@ -63,7 +63,8 @@ function photo(src, alt, variant = '') {
 }
 
 function notify(message) {
-  const toast = $('#toast');
+  const layer = document.querySelector('dialog[open]') || document.body;
+  if (toast.parentElement !== layer) layer.append(toast);
   clearTimeout(toastTimer);
   toast.hidden = false;
   toast.textContent = message;
@@ -92,33 +93,6 @@ function available(day) {
   return Boolean(day && (isAdmin() || (ready && day.date <= currentKey)));
 }
 
-function renderMosaic() {
-  // При симуляции показываем прогресс на выбранную дату. Админ при этом может открыть любое окошко.
-  const total = days.reduce((sum, day) => sum + ((ready || simulated) && day.date <= currentKey
-    ? day.fragments || 0 : 0), 0);
-  $('#ocean-count').textContent = `${total} из 10 фрагментов`;
-  board.setAttribute('aria-label', `Общее фото из «Океана», открыто ${total} из 10 фрагментов`);
-  board.style.removeProperty('aspect-ratio');
-  const tiles = Array.from({ length: 10 }, (_, index) =>
-    el('span', index < total ? 'tile revealed' : 'tile', index < total ? '✧' : String(index + 1)));
-  board.replaceChildren(...tiles);
-
-  if (!total || !config.photos.ocean) return;
-  const photoAsset = new Image();
-  photoAsset.onload = () => {
-    if (!tiles[0].isConnected) return;
-    board.style.aspectRatio = photoAsset.naturalWidth + ' / ' + photoAsset.naturalHeight;
-    tiles.forEach((tile, index) => {
-      if (!tile.classList.contains('revealed')) return;
-      tile.textContent = '';
-      tile.style.backgroundImage = `url("${photoAsset.src.replaceAll('"', '%22')}")`;
-      tile.style.backgroundSize = '500% 200%';
-      tile.style.backgroundPosition = `${index % 5 * 25}% ${index >= 5 ? 100 : 0}%`;
-    });
-  };
-  photoAsset.src = config.photos.ocean;
-}
-
 function renderOverview() {
   const today = days.find(day => day.date === currentKey);
   const future = days.find(day => day.date > currentKey);
@@ -128,11 +102,12 @@ function renderOverview() {
     const unlocked = available(day);
     const date = localDate(day.date);
     const state = day.date === currentKey && ready ? 'Сегодня' : (unlocked ? 'Открыто' : 'Закрыто');
-    const card = button('', () => openDay(day, true), `day-card ${unlocked ? 'unlocked' : 'locked'}`);
+    const card = button('', () => openDay(day), `day-card ${unlocked ? 'unlocked' : 'locked'}`);
     if (day.kind === 'rest') card.classList.add('weekend');
     if (ready && !unlocked && day === future) card.classList.add('next-cell');
     card.dataset.day = day.date;
     card.setAttribute('aria-label', `${longDate.format(date)}. ${unlocked ? day.title + '. ' : ''}${state}`);
+    if (unlocked) card.setAttribute('aria-haspopup', 'dialog');
     if (day.date === selected?.date) card.setAttribute('aria-expanded', 'true');
     if (state === 'Сегодня') card.setAttribute('aria-current', 'date');
     const title = el('span', unlocked ? 'day-title' : 'day-title spoiler', unlocked ? day.title : '');
@@ -151,7 +126,9 @@ function renderOverview() {
   $('#timer-title').textContent = ready && !future ? 'Все ячейки открыты' : 'До открытия следующей ячейки';
   const openingDate = $('#next-cell-date');
   openingDate.hidden = ready && !future;
-  openingDate.textContent = ready && nextOpening ? `${simulated ? 'Симуляция · ' : ''}${longDate.format(nextOpening)}` : 'Уточняем расписание…';
+  openingDate.textContent = ready && nextOpening
+    ? `${simulated ? 'Симуляция · ' : ''}${longDate.format(nextOpening)} · по твоему времени`
+    : 'Уточняем расписание…';
   openingClock.hidden = ready && !future;
   if (nextOpening) openingClock.dateTime = nextOpening.toISOString();
   else openingClock.removeAttribute('datetime');
@@ -159,7 +136,6 @@ function renderOverview() {
   const reminderSlot = $('#timer-reminder');
   reminderSlot.hidden = !reminder;
   reminderSlot.replaceChildren(...(reminder ? [reminder] : []));
-  renderMosaic();
 }
 
 function addDetailClock(host) {
@@ -171,7 +147,7 @@ function addDetailClock(host) {
 function mountDay(day, host, signal) {
   const implementations = {
     start() {
-      host.append(el('p', 'intro', 'Привет! Каждый рабочий день здесь будет ждать маленький сюрприз. Сегодня открывается первый кусочек нашего фото из «Океана».'));
+      host.append(el('p', 'intro', 'Привет! Здесь тебя ждут маленькие сюрпризы и тёплые воспоминания. Сегодня начинается наш декабрьский отсчёт.'));
       addDetailClock(host);
     },
     rest: () => mountRest(host, ui, signal),
@@ -184,17 +160,14 @@ function mountDay(day, host, signal) {
       mountChat(host, ui, signal, {
         available: available(following),
         label: `Следующее окошко откроется ${longDate.format(localDate(following.date))}.`,
-        open: () => openDay(following, true),
+        open: () => openDay(following),
       });
     },
     plans: () => mountMap(host, config.plans, ui),
     generator: () => mountGenerator(host, ui, signal),
     ocean() {
-      const complete = el('a', 'button primary', 'Посмотреть собранное фото');
-      complete.href = '#ocean';
-      host.append(el('p', 'intro', 'Здесь, в «Океане», началась наша история. Сегодня все кусочки снова вместе.'));
-      if (currentKey < day.date && isAdmin()) host.append(photo(config.photos.ocean, 'Полное общее фото из «Океана»'));
-      else host.append(complete);
+      host.append(el('p', 'intro', 'Здесь, в «Океане», началась наша история.'),
+        photo(config.photos.ocean, 'Общее фото из «Океана»'));
       mountMap(host, config.memories.slice(0, 1), ui);
     },
     final() {
@@ -216,26 +189,28 @@ function mountDay(day, host, signal) {
   implementations[day.kind]();
 }
 
-function renderDay(scroll = false) {
+function clearDay() {
   cleanup?.abort();
   cleanup = null;
   detailClock = null;
+  if (toast.parentElement === detail) {
+    toast.hidden = true;
+    document.body.append(toast);
+  }
   detail.replaceChildren();
-  detail.hidden = !available(selected);
-  if (detail.hidden) return;
+}
+
+function renderDay() {
+  clearDay();
   cleanup = new AbortController();
   const day = selected;
   const heading = el('h2', '', day.title);
   heading.id = 'day-heading';
   heading.tabIndex = -1;
-  const close = button('Закрыть ячейку', () => {
-    selected = null;
-    renderDay();
-    updateSelectedCard();
-    dayGrid.querySelector(`[data-day="${day.date}"]`)?.focus();
-  }, 'quiet');
-  const label = `${longDate.format(localDate(day.date))}${day.number ? ` · День ${day.number}` : ''}`;
-  detail.append(el('div', 'section-head', el('div', 'stack', el('p', 'eyebrow', label), heading), close));
+  const close = button('×', () => detail.close(), 'quiet day-close');
+  close.setAttribute('aria-label', 'Закрыть');
+  const label = `${longDate.format(localDate(day.date))} · День ${days.indexOf(day) + 1}`;
+  detail.append(el('div', 'day-dialog-head', el('div', 'stack', el('p', 'eyebrow', label), heading), close));
   const content = el('div', `day-content ${day.kind === 'rest' ? 'is-rest' : ''}`);
   detail.append(content);
   mountDay(day, content, cleanup.signal);
@@ -246,11 +221,19 @@ function renderDay(scroll = false) {
     const controls = reminderControls(event, ui, { downloadFile: day.kind !== 'rest' });
     if (controls) content.append(controls);
   }
-  if (scroll) {
-    heading.focus({ preventScroll: true });
-    detail.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  }
+  if (!detail.open) detail.showModal();
+  detail.scrollTop = 0;
+  heading.focus({ preventScroll: true });
 }
+
+detail.addEventListener('close', () => {
+  if (detail.open) return;
+  const day = selected;
+  selected = null;
+  clearDay();
+  updateSelectedCard();
+  if (day) dayGrid.querySelector(`[data-day="${day.date}"]`)?.focus({ preventScroll: true });
+});
 
 function updateSelectedCard() {
   for (const card of dayGrid.children) {
@@ -259,7 +242,7 @@ function updateSelectedCard() {
   }
 }
 
-function openDay(day, scroll) {
+function openDay(day) {
   if (!ready && !isAdmin()) {
     notify('Проверяем дату. Попробуй через секунду.');
     return;
@@ -269,7 +252,7 @@ function openDay(day, scroll) {
     return;
   }
   selected = day;
-  renderDay(scroll);
+  renderDay();
   updateSelectedCard();
   tick();
 }
@@ -285,12 +268,10 @@ function tick(force = false) {
   const changed = key !== displayedKey;
   currentKey = key;
   if (changed || force === true) {
-    const wasToday = selected?.date === displayedKey;
     const previousKey = displayedKey;
     displayedKey = key;
-    if (ready && (!available(selected) || (wasToday && changed))) selected = days.find(day => day.date === key) || null;
     renderOverview();
-    if (selected || !detail.hidden) renderDay();
+    if (detail.open && !available(selected)) detail.close();
     if (ready && previousKey && changed && !simulated) refreshTime();
   }
   if (ready && nextOpening) {
@@ -315,19 +296,17 @@ async function refreshTime() {
 
 const openAccount = mountAccount($('#account-dialog'), ui, {
   refresh() { detailsDirty = true; },
-  simulate(date, logout = false) {
+  simulate(date) {
     simulated = date && isAdmin() ? { start: date, since: performance.now() } : null;
-    if (logout) selected = null;
-    else if (date) selected = days.find(day => day.date === dateKey(date)) || null;
     tick(true);
   },
-  preview(date) { openDay(days.find(day => day.date === date), true); },
+  preview(date) { openDay(days.find(day => day.date === date)); },
   reset() {
     for (const key of ['scratch-strokes', 'scratch-complete', 'globe-wish', 'date-result']) {
       storage.remove(key);
     }
     fun.reset();
-    renderDay();
+    if (detail.open) renderDay();
     tick();
     notify('Состояния интерактивов сброшены.');
   },

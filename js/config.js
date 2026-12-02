@@ -107,18 +107,18 @@ export const config = {
 };
 
 export const days = [
-  { date: '2026-12-18', number: 1, title: 'Старт', icon: '✦', kind: 'start', fragments: 1 },
+  { date: '2026-12-18', title: 'Старт', icon: '✦', kind: 'start' },
   { date: '2026-12-19', title: 'Пока отдохни', icon: '☁︎', kind: 'rest' },
   { date: '2026-12-20', title: 'Воскресенье без спешки', icon: '☼', kind: 'rest' },
-  { date: '2026-12-21', number: 2, title: 'Точки притяжения', icon: '⌖', kind: 'memories', fragments: 1 },
-  { date: '2026-12-22', number: 3, title: 'Скретч-карта', icon: '◇', kind: 'scratch', fragments: 1 },
-  { date: '2026-12-23', number: 4, title: 'Снежный шар', icon: '❄', kind: 'snowglobe', fragments: 1 },
-  { date: '2026-12-24', number: 5, title: 'Новогодний плеер', icon: '♫', kind: 'player', fragments: 1 },
-  { date: '2026-12-25', number: 6, title: 'Чат в Telegram', icon: '✉', kind: 'chat', fragments: 1 },
+  { date: '2026-12-21', title: 'Точки притяжения', icon: '⌖', kind: 'memories' },
+  { date: '2026-12-22', title: 'Скретч-карта', icon: '◇', kind: 'scratch' },
+  { date: '2026-12-23', title: 'Снежный шар', icon: '❄', kind: 'snowglobe' },
+  { date: '2026-12-24', title: 'Новогодний плеер', icon: '♫', kind: 'player' },
+  { date: '2026-12-25', title: 'Чат в Telegram', icon: '✉', kind: 'chat' },
   { date: '2026-12-26', title: 'Суббота для себя', icon: '⌂', kind: 'rest' },
   { date: '2026-12-27', title: 'Ещё немного тишины', icon: '☾', kind: 'rest' },
-  { date: '2026-12-28', number: 7, title: 'Места, куда заглянем', icon: '⚑', kind: 'plans', fragments: 1 },
-  { date: '2026-12-29', number: 8, title: 'Генератор свидания', icon: '♡', kind: 'generator', fragments: 1 },
-  { date: '2026-12-30', number: 9, title: 'Полное фото из «Океана»', icon: '▧', kind: 'ocean', fragments: 2 },
-  { date: '2026-12-31', number: 10, title: 'Новый год', icon: '✺', kind: 'final' },
+  { date: '2026-12-28', title: 'Места, куда заглянем', icon: '⚑', kind: 'plans' },
+  { date: '2026-12-29', title: 'Генератор свидания', icon: '♡', kind: 'generator' },
+  { date: '2026-12-30', title: 'Полное фото из «Океана»', icon: '▧', kind: 'ocean' },
+  { date: '2026-12-31', title: 'Новый год', icon: '✺', kind: 'final' },
 ];

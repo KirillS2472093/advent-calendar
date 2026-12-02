@@ -22,7 +22,7 @@ function fold(line) {
 }
 
 export function reminderFor(afterDate) {
-  const day = days.find(item => item.number && item.date > afterDate);
+  const day = days.find(item => item.kind !== 'rest' && item.date > afterDate);
   if (!day) return null;
   const { hour, minute, advanceMinutes } = config.reminder;
   const start = localDate(day.date, hour, minute);

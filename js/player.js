@@ -22,12 +22,14 @@ function audioControl(source, loop, ui, signal, onState = () => {}) {
       audio.pause();
       return;
     }
+    if (document.hidden || signal.aborted) return;
     try {
       status.hidden = true;
       if (audio.error) audio.load();
       await audio.play();
-    } catch {
-      if (signal.aborted) return;
+      if (signal.aborted || document.hidden) audio.pause();
+    } catch (error) {
+      if (signal.aborted || document.hidden || error?.name === 'AbortError') return;
       status.textContent = audio.error ? `Аудиофайл недоступен: ${source}` : 'Звук не запустился. Попробуй ещё раз.';
       status.hidden = false;
     }
@@ -36,6 +38,10 @@ function audioControl(source, loop, ui, signal, onState = () => {}) {
   for (const event of ['playing', 'pause', 'ended', 'error']) {
     audio.addEventListener(event, update, { signal });
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) audio.pause();
+  }, { signal });
+  window.addEventListener('pagehide', () => audio.pause(), { signal });
   signal.addEventListener('abort', () => {
     audio.pause();
     audio.removeAttribute('src');
@@ -52,9 +58,12 @@ export function mountRest(host, ui, signal) {
 export function mountPlayer(host, ui, signal) {
   const { el, photo } = ui;
   const disc = el('div', 'vinyl', photo(config.photos.vinyl, 'Обложка пластинки'));
+  const tonearm = el('div', 'tonearm');
+  tonearm.setAttribute('aria-hidden', 'true');
+  const deck = el('div', 'vinyl-deck', disc, tonearm);
   const { toggle, status } = audioControl(config.audio.track, false, ui, signal,
-    playing => disc.classList.toggle('playing', playing));
+    playing => deck.classList.toggle('playing', playing));
   const notes = el('ul', 'track-notes', ...config.track.notes.map(note => el('li', '', note)));
-  host.append(el('div', 'player', disc,
+  host.append(el('div', 'player', deck,
     el('div', 'stack', el('h3', '', config.track.title), toggle, status, notes)));
 }

@@ -34,9 +34,11 @@ export function mountSnowglobe(host, ui, signal) {
     for (const snow of particles) {
       snow.age += dt;
       if (snow.age < 0 || snow.age >= snow.life) continue;
-      snow.x += Math.sin(snow.age * 1.65 + snow.phase) * snow.drift * dt;
-      snow.y += snow.speed * dt;
-      const fade = Math.min(1, snow.age / .8, (snow.life - snow.age) / 1.75);
+      snow.vx *= Math.exp(-1.9 * dt);
+      snow.vy = Math.min(snow.fallSpeed, snow.vy + size * .72 * dt);
+      snow.x += (snow.vx + Math.sin(snow.age * 2.2 + snow.phase) * snow.drift) * dt;
+      snow.y += snow.vy * dt;
+      const fade = Math.min(1, snow.age / .12, (snow.life - snow.age) / 1.5);
       ctx.globalAlpha = snow.opacity * fade;
       ctx.fillStyle = '#fff8e9';
       ctx.beginPath();
@@ -59,13 +61,14 @@ export function mountSnowglobe(host, ui, signal) {
     resize();
     particles = Array.from({ length: 72 }, () => {
       const depth = Math.random();
-      const x = .08 + Math.random() * .84;
-      const rim = .5 - Math.sqrt(.25 - (x - .5) ** 2);
+      const x = .19 + Math.random() * .62;
+      const floor = .5 + Math.sqrt(.25 - (x - .5) ** 2);
       return {
-        x: x * size, y: (rim + Math.random() * .5) * size,
-        speed: size * (.024 + depth * .058), drift: size * (.009 + depth * .032),
+        x: x * size, y: (floor - .10 - Math.random() * .20) * size,
+        vx: (Math.random() - .5) * size * .38, vy: -size * (.45 + depth * .24),
+        fallSpeed: size * (.052 + depth * .043), drift: size * (.009 + depth * .022),
         phase: Math.random() * Math.PI * 2, r: .75 + depth * 2.1, opacity: .43 + depth * .48,
-        age: -Math.random() * 1.8, life: 6 + Math.random() * 4,
+        age: -Math.random() * .27, life: 5.5 + Math.random() * 2.5,
       };
     });
     cancelAnimationFrame(frame);
