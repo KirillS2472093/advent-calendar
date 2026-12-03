@@ -43,7 +43,7 @@
     let calendarFile;
 
     async function loadCalendar() {
-      const blocks = await Promise.all(["./calendar-2c191ccdc97c-1.bin", "./calendar-2c191ccdc97c-2.bin", "./calendar-2c191ccdc97c-3.bin", "./calendar-2c191ccdc97c-4.bin", "./calendar-2c191ccdc97c-5.bin", "./calendar-2c191ccdc97c-6.bin"].map(async part => {
+      const blocks = await Promise.all(["./calendar-35d5a6877e07-1.bin", "./calendar-35d5a6877e07-2.bin", "./calendar-35d5a6877e07-3.bin", "./calendar-35d5a6877e07-4.bin", "./calendar-35d5a6877e07-5.bin", "./calendar-35d5a6877e07-6.bin"].map(async part => {
         const response = await fetch(part);
         if (!response.ok) throw new Error('Файл недоступен');
         return new Uint8Array(await response.arrayBuffer());
