@@ -3,50 +3,108 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101c19">
-  <meta name="description" content="Десять новогодних сюрпризов, игры и тёплые воспоминания с 18 по 31 декабря 2026 года.">
+  <meta name="theme-color" content="#131f1b">
+  <meta name="robots" content="noindex, nofollow">
   <title>Мини адвент-календарь для тебя</title>
-  <link rel="stylesheet" href="./css/styles.css?v=1d31d9d">
-  <script type="module" src="./js/app.js?v=1d31d9d"></script>
+  <style>
+    :root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:1rem;background:radial-gradient(ellipse at 50% 25%,#344837,#182620 55%,#111b17);color:#fff3dd}
+    main{width:min(100%,28rem);padding:clamp(1.35rem,6vw,2.4rem);border:1px solid #e6c59455;border-radius:1.15rem;background:#202d24;box-shadow:0 1.4rem 4rem #0005;text-align:center}
+    .star{display:block;color:#edc48b;font-size:1.65rem;line-height:1}
+    h1{margin:.65rem 0 1.35rem;font:normal clamp(1.95rem,7vw,2.7rem)/1.08 Georgia,serif}
+    form{display:grid;gap:.65rem;text-align:left}
+    label{color:#f4dfbb;font-weight:600}
+    input,button{width:100%;min-height:46px;padding:.65rem .85rem;border-radius:.6rem;border:1px solid #a08864;font:inherit}
+    input{min-width:0;background:#17241d;color:white}
+    button{color:#292017;background:#efc58d;font-weight:700;cursor:pointer}
+    button:disabled{opacity:.7;cursor:progress}
+    :focus-visible{outline:2px solid #ffd497;outline-offset:3px}
+    #lock-status{margin:.65rem 0 0;color:#ffdbc8;min-height:1.4rem}
+  </style>
 </head>
 <body>
-  <canvas id="background-snow" aria-hidden="true"></canvas>
-  <header class="site-header frame">
-    <a class="brand" href="./"><span aria-hidden="true">❋</span> Мини адвент-календарь</a>
-    <button id="account-button" type="button" class="quiet">Аккаунт</button>
-  </header>
-  <main class="frame">
-    <section class="hero" aria-labelledby="main-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span aria-hidden="true">🎄</span> 18–31 декабря 2026</p>
-        <h1 id="main-title">Мини адвент-календарь <em>для тебя</em></h1>
-        <p>Открывай ячейки, играй и возвращайся к нашим самым тёплым воспоминаниям. <span aria-hidden="true">🎁</span></p>
-        <a class="button primary" href="#calendar">К ячейкам</a>
-      </div>
-    </section>
-    <section class="timer panel" aria-labelledby="timer-title">
-      <div>
-        <h2 id="timer-title">До открытия следующей ячейки</h2>
-        <p id="next-cell-date">Уточняем расписание…</p>
-      </div>
-      <time id="next-cell-clock" class="digits" aria-label="Время до открытия следующей ячейки">--:--:--</time>
-      <div id="timer-reminder" hidden></div>
-    </section>
-    <section id="calendar" class="calendar-section" aria-labelledby="calendar-title">
-      <div class="section-head">
-        <h2 id="calendar-title">Ячейки декабря <span aria-hidden="true">✨</span></h2>
-        <p id="calendar-status" role="status">Уточняем расписание…</p>
-      </div>
-      <div id="day-grid" class="day-grid"></div>
-      <noscript>Включите JavaScript в браузере, чтобы открыть календарь.</noscript>
-    </section>
+  <main>
+    <span class="star" aria-hidden="true">❋</span>
+    <h1>Мини адвент-календарь для тебя</h1>
+    <form id="unlock-form">
+      <label for="access-code">Код доступа</label>
+      <input id="access-code" type="password" maxlength="64" required autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button type="submit">Открыть календарь</button>
+    </form>
+    <p id="lock-status" role="status"></p>
+    <noscript>Включи JavaScript, чтобы открыть календарь.</noscript>
   </main>
-  <footer class="signature frame">
-    <strong>С любовью от Кирилла</strong>
-    <span class="signature-heart" aria-hidden="true">♥</span>
-  </footer>
-  <dialog id="day-detail" class="day-detail" aria-labelledby="day-heading"></dialog>
-  <dialog id="account-dialog" aria-labelledby="account-title"></dialog>
-  <div id="toast" class="toast" role="status" hidden></div>
+  <script>
+    const form = document.querySelector('#unlock-form');
+    const field = document.querySelector('#access-code');
+    const status = document.querySelector('#lock-status');
+    const submit = form.querySelector('button');
+    let calendarFile;
+
+    async function loadCalendar() {
+      const blocks = await Promise.all(["./calendar-2c191ccdc97c-1.bin", "./calendar-2c191ccdc97c-2.bin", "./calendar-2c191ccdc97c-3.bin", "./calendar-2c191ccdc97c-4.bin", "./calendar-2c191ccdc97c-5.bin", "./calendar-2c191ccdc97c-6.bin"].map(async part => {
+        const response = await fetch(part);
+        if (!response.ok) throw new Error('Файл недоступен');
+        return new Uint8Array(await response.arrayBuffer());
+      }));
+      const bytes = new Uint8Array(blocks.reduce((length, part) => length + part.length, 0));
+      let offset = 0;
+      for (const part of blocks) {
+        bytes.set(part, offset);
+        offset += part.length;
+      }
+      return bytes;
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const code = field.value.replace(/[\s-]/g, '').toUpperCase();
+      if (!/^[A-F0-9]{24}$/.test(code)) {
+        status.textContent = 'Проверь код и попробуй ещё раз.';
+        return;
+      }
+      if (!globalThis.crypto?.subtle || !globalThis.DecompressionStream) {
+        status.textContent = 'Открой ссылку в актуальном Chrome, Firefox или Safari.';
+        return;
+      }
+      submit.disabled = true;
+      status.textContent = 'Открываем календарь…';
+      try {
+        calendarFile ??= loadCalendar().catch(error => {
+          calendarFile = null;
+          throw error;
+        });
+        const bytes = await calendarFile;
+        const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+        const key = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: bytes.subarray(0, 16), iterations: 310000, hash: 'SHA-256' },
+          material, { name: 'AES-GCM', length: 256 }, false, ['decrypt'],
+        );
+        let plaintext;
+        try {
+          plaintext = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: bytes.subarray(16, 28) }, key, bytes.subarray(28),
+          );
+        } catch {
+          status.textContent = 'Код не подошёл. Попробуй ещё раз.';
+          field.focus();
+          field.select();
+          return;
+        }
+        const stream = new Blob([plaintext]).stream().pipeThrough(new DecompressionStream('gzip'));
+        const html = await new Response(stream).text();
+        field.value = '';
+        document.open();
+        document.write(html);
+        document.close();
+      } catch {
+        status.textContent = 'Календарь не загрузился. Попробуй ещё раз.';
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>
