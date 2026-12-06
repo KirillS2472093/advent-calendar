@@ -43,7 +43,7 @@
     let calendarFile;
 
     async function loadCalendar() {
-      const blocks = await Promise.all(["./calendar-27fd66ce2be8-1.bin", "./calendar-27fd66ce2be8-2.bin", "./calendar-27fd66ce2be8-3.bin", "./calendar-27fd66ce2be8-4.bin", "./calendar-27fd66ce2be8-5.bin", "./calendar-27fd66ce2be8-6.bin", "./calendar-27fd66ce2be8-7.bin"].map(async part => {
+      const blocks = await Promise.all(["./calendar-49faa6d73dcc-1.bin", "./calendar-49faa6d73dcc-2.bin", "./calendar-49faa6d73dcc-3.bin", "./calendar-49faa6d73dcc-4.bin", "./calendar-49faa6d73dcc-5.bin", "./calendar-49faa6d73dcc-6.bin", "./calendar-49faa6d73dcc-7.bin", "./calendar-49faa6d73dcc-8.bin", "./calendar-49faa6d73dcc-9.bin", "./calendar-49faa6d73dcc-10.bin", "./calendar-49faa6d73dcc-11.bin", "./calendar-49faa6d73dcc-12.bin", "./calendar-49faa6d73dcc-13.bin", "./calendar-49faa6d73dcc-14.bin", "./calendar-49faa6d73dcc-15.bin", "./calendar-49faa6d73dcc-16.bin", "./calendar-49faa6d73dcc-17.bin", "./calendar-49faa6d73dcc-18.bin", "./calendar-49faa6d73dcc-19.bin", "./calendar-49faa6d73dcc-20.bin", "./calendar-49faa6d73dcc-21.bin", "./calendar-49faa6d73dcc-22.bin", "./calendar-49faa6d73dcc-23.bin", "./calendar-49faa6d73dcc-24.bin", "./calendar-49faa6d73dcc-25.bin"].map(async part => {
         const response = await fetch(part);
         if (!response.ok) throw new Error('Файл недоступен');
         return new Uint8Array(await response.arrayBuffer());
