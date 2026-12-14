@@ -44,11 +44,12 @@
     let calendarFile;
 
     async function loadCalendar() {
-      const blocks = await Promise.all(["./calendar-841e7a316792-1.bin", "./calendar-841e7a316792-2.bin", "./calendar-841e7a316792-3.bin", "./calendar-841e7a316792-4.bin", "./calendar-841e7a316792-5.bin", "./calendar-841e7a316792-6.bin", "./calendar-841e7a316792-7.bin", "./calendar-841e7a316792-8.bin", "./calendar-841e7a316792-9.bin", "./calendar-841e7a316792-10.bin", "./calendar-841e7a316792-11.bin", "./calendar-841e7a316792-12.bin", "./calendar-841e7a316792-13.bin", "./calendar-841e7a316792-14.bin", "./calendar-841e7a316792-15.bin", "./calendar-841e7a316792-16.bin", "./calendar-841e7a316792-17.bin", "./calendar-841e7a316792-18.bin"].map(async part => {
+      const blocks = await Promise.all(["./calendar-b234b5601c3a-1.bin"].map(async part => {
         const response = await fetch(part);
         if (!response.ok) throw new Error('Файл недоступен');
         return new Uint8Array(await response.arrayBuffer());
       }));
+      if (blocks.length === 1) return blocks[0];
       const bytes = new Uint8Array(blocks.reduce((length, part) => length + part.length, 0));
       let offset = 0;
       for (const part of blocks) {
@@ -96,18 +97,10 @@
         }
         const stream = new Blob([plaintext]).stream().pipeThrough(new DecompressionStream('gzip'));
         const html = await new Response(stream).text();
-        field.value = '';
-        // Remove only the five retired pre-launch snapshots, before the app retries pending writes.
-        try {
-          const saved = JSON.parse(localStorage.getItem('advent-2026:tree-wishes-sync'));
-          if ([1796807352806, 1796732014783, 1796731447776, 1796725828254, 1796554676536].includes(saved?.revision)) {
-            localStorage.removeItem('advent-2026:tree-wishes');
-            localStorage.removeItem('advent-2026:tree-wishes-sync');
-          }
-        } catch { /* Storage may be disabled. */ }
         calendarFile = null;
+        field.value = '';
         document.open();
-        document.write(html.replace('<head>', '<head><link rel="icon" type="image/png" sizes="96x96" href="./favicon.png">'));
+        document.write(html);
         document.close();
       } catch {
         status.textContent = 'Календарь не загрузился. Попробуй ещё раз.';
