@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#131f1b">
   <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon.png">
   <title>Мини адвент-календарь для тебя</title>
   <style>
     :root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif}
@@ -96,8 +97,17 @@
         const stream = new Blob([plaintext]).stream().pipeThrough(new DecompressionStream('gzip'));
         const html = await new Response(stream).text();
         field.value = '';
+        // Remove only the five retired pre-launch snapshots, before the app retries pending writes.
+        try {
+          const saved = JSON.parse(localStorage.getItem('advent-2026:tree-wishes-sync'));
+          if ([1796807352806, 1796732014783, 1796731447776, 1796725828254, 1796554676536].includes(saved?.revision)) {
+            localStorage.removeItem('advent-2026:tree-wishes');
+            localStorage.removeItem('advent-2026:tree-wishes-sync');
+          }
+        } catch { /* Storage may be disabled. */ }
+        calendarFile = null;
         document.open();
-        document.write(html);
+        document.write(html.replace('<head>', '<head><link rel="icon" type="image/png" sizes="96x96" href="./favicon.png">'));
         document.close();
       } catch {
         status.textContent = 'Календарь не загрузился. Попробуй ещё раз.';
