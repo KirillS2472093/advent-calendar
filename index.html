@@ -44,7 +44,7 @@
     let calendarFile;
 
     async function loadCalendar() {
-      const blocks = await Promise.all(["./calendar-6ddb2930a990-1.bin"].map(async part => {
+      const blocks = await Promise.all(["./calendar-bb8e0791a231-1.bin"].map(async part => {
         const response = await fetch(part);
         if (!response.ok) throw new Error('Файл недоступен');
         return new Uint8Array(await response.arrayBuffer());
@@ -58,6 +58,8 @@
       }
       return bytes;
     }
+
+    calendarFile = loadCalendar().catch(() => { calendarFile = null; return null; });
 
     form.addEventListener('submit', async event => {
       event.preventDefault();
@@ -78,7 +80,7 @@
           calendarFile = null;
           throw error;
         });
-        const bytes = await calendarFile;
+        const bytes = (await calendarFile) || await loadCalendar();
         const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
         const key = await crypto.subtle.deriveKey(
           { name: 'PBKDF2', salt: bytes.subarray(0, 16), iterations: 310000, hash: 'SHA-256' },
