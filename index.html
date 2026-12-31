@@ -29,7 +29,7 @@
   <main>
     <span class="star" aria-hidden="true">❋</span>
     <h1 id="gate-title">Тех. перерыв</h1>
-    <p id="reopening" role="status">Календарь откроется в 18:15 по Новосибирску.</p>
+    <p id="reopening" role="status">Календарь откроется в 18:45 по Новосибирску.</p>
     <form id="unlock-form" hidden>
       <label for="access-code">Код доступа</label>
       <input id="access-code" type="password" maxlength="64" required autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -61,7 +61,7 @@
       return bytes;
     }
 
-    const resumeAt = Date.parse('2026-12-31T18:15:00+07:00');
+    const resumeAt = Date.parse('2026-12-31T18:45:00+07:00');
     let checking = false, retry;
     async function checkOpening() {
       if (!form.hidden || checking) return;
